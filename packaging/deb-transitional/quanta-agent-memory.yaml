@@ -1,0 +1,21 @@
+name: "quanta-agent-memory"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+section: "oldlibs"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Transitional package for centreon-experience-agent-memory
+  quanta-agent-memory has been renamed centreon-experience-agent-memory. This package only pulls
+  centreon-experience-agent-memory in on upgrade and can be safely removed.
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+depends:
+  - centreon-experience-agent-memory (>= ${VERSION})
+
+contents: []

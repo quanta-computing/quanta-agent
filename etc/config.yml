@@ -21,8 +21,8 @@ cache:
   max_size_mb: 30
 
 modules:
-  path: /usr/lib/quanta/modules
-  config_path: /etc/quanta/modules.d
+  path: /usr/lib/centreon-experience-agent/modules
+  config_path: /etc/centreon-experience-agent/modules.d
 
 listen:
   path: /var/run/quanta/agent.sock

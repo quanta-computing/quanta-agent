@@ -1,3 +1,7 @@
 #!/bin/sh
 
-systemctl stop quanta-agent.service ||:
+# Only on a real removal: on upgrade, the new version's postinstall has already
+# restarted the service (rpm runs this script after it).
+case "$1" in
+  remove|0) systemctl stop quanta-agent.service ||: ;;
+esac

@@ -16,6 +16,12 @@ rpm:
   signature:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
+  scripts:
+    posttrans: packaging/scripts/centreon-experience-agent-varnish.postinstall.sh
+
+deb:
+  breaks:
+    - quanta-agent-varnish (<< ${VERSION})
 
 overrides:
   rpm:
@@ -25,19 +31,18 @@ overrides:
       - quanta-agent-varnish
   deb:
     replaces:
-      - quanta-agent-varnish
-    conflicts:
-      - quanta-agent-varnish
+      - quanta-agent-varnish (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
 
 scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
   postinstall: packaging/scripts/centreon-experience-agent-varnish.postinstall.sh
 
 contents:
-  - src: /tmp/staging/usr/lib/quanta/modules/varnish.so
-    dst: /usr/lib/quanta/modules/varnish.so
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/varnish.so
+    dst: /usr/lib/centreon-experience-agent/modules/varnish.so
 
-  - src: /tmp/staging/etc/quanta/modules.d/varnish.yml
-    dst: /etc/quanta/modules.d/varnish.yml
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/varnish.yml
+    dst: /etc/centreon-experience-agent/modules.d/varnish.yml
     type: config|noreplace

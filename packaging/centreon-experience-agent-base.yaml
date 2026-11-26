@@ -13,6 +13,8 @@ homepage: "https://www.centreon.com"
 license: "Apache-2.0"
 
 deb:
+  breaks:
+    - quanta-agent-base (<< ${VERSION})
   predepends:
     - debconf-2.0
   scripts:
@@ -23,6 +25,8 @@ rpm:
   signature:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
+  scripts:
+    posttrans: packaging/scripts/centreon-experience-agent-base.posttrans.sh
 
 overrides:
   rpm:
@@ -32,13 +36,12 @@ overrides:
       - quanta-agent-base
   deb:
     replaces:
-      - quanta-agent-base
-    conflicts:
-      - quanta-agent-base
+      - quanta-agent-base (<< ${VERSION})
     depends:
       - libmonikor (>= ${VERSION})
 
 scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
   preremove: packaging/scripts/centreon-experience-agent-base.preremove.sh
   postinstall: packaging/scripts/centreon-experience-agent-base.postinstall.sh
   postremove: packaging/scripts/centreon-experience-agent-base.postremove.sh
@@ -60,9 +63,9 @@ contents:
       mode: 0644
     packager: deb
 
-  - src: /tmp/staging/etc/quanta/agent.yml
-    dst: /etc/quanta/agent.yml
+  - src: /tmp/staging/etc/centreon-experience-agent/agent.yml
+    dst: /etc/centreon-experience-agent/agent.yml
     type: config|noreplace
 
-  - dst: /etc/quanta/modules.d/
+  - dst: /etc/centreon-experience-agent/modules.d/
     type: dir

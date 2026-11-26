@@ -1,0 +1,21 @@
+name: "quanta-agent-postgresql"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+section: "oldlibs"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Transitional package for centreon-experience-agent-postgresql
+  quanta-agent-postgresql has been renamed centreon-experience-agent-postgresql. This package only pulls
+  centreon-experience-agent-postgresql in on upgrade and can be safely removed.
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+depends:
+  - centreon-experience-agent-postgresql (>= ${VERSION})
+
+contents: []

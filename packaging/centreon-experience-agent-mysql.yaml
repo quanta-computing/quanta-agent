@@ -17,6 +17,10 @@ rpm:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
 
+deb:
+  breaks:
+    - quanta-agent-mysql (<< ${VERSION})
+
 overrides:
   rpm:
     depends:
@@ -26,17 +30,18 @@ overrides:
       - quanta-agent-mysql
   deb:
     replaces:
-      - quanta-agent-mysql
-    conflicts:
-      - quanta-agent-mysql
+      - quanta-agent-mysql (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
       - libmysqlclient21
 
-contents:
-  - src: /tmp/staging/usr/lib/quanta/modules/mysqlstat.so
-    dst: /usr/lib/quanta/modules/mysqlstat.so
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
 
-  - src: /tmp/staging/etc/quanta/modules.d/mysqlstat.yml
-    dst: /etc/quanta/modules.d/mysqlstat.yml
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/mysqlstat.so
+    dst: /usr/lib/centreon-experience-agent/modules/mysqlstat.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/mysqlstat.yml
+    dst: /etc/centreon-experience-agent/modules.d/mysqlstat.yml
     type: config|noreplace

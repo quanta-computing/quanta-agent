@@ -1,0 +1,26 @@
+name: "quanta-agent-base"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+section: "oldlibs"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Transitional package for centreon-experience-agent-base
+  quanta-agent-base has been renamed centreon-experience-agent-base. This package only pulls
+  centreon-experience-agent-base in on upgrade and can be safely removed.
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+depends:
+  - centreon-experience-agent-base (>= ${VERSION})
+
+# The quanta-agent-base package being replaced stops the service in its
+# prerm; this runs once centreon-experience-agent-base is configured.
+scripts:
+  postinstall: packaging/scripts/centreon-experience-agent-base.posttrans.sh
+
+contents: []

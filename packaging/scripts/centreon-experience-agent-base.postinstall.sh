@@ -6,14 +6,14 @@ if [ -f /usr/share/debconf/confmodule ]; then
 fi
 
 HOSTID=$(ip link | grep link/ether | head -1 | awk '{print $2}' | tr -d ':')
-if [ -f /etc/quanta/agent.yml ]; then
-  sed -i "s/__YOUR_HOSTID__/$HOSTID/" /etc/quanta/agent.yml
+if [ -f /etc/centreon-experience-agent/agent.yml ]; then
+  sed -i "s/__YOUR_HOSTID__/$HOSTID/" /etc/centreon-experience-agent/agent.yml
 
   if [ -f /usr/share/debconf/confmodule ]; then
     db_get quanta-agent/quanta_token
     TOKEN="$RET"
     if [ -n "$TOKEN" ]; then
-      sed -i "s/__YOUR_QUANTA_TOKEN__/$TOKEN/" /etc/quanta/agent.yml
+      sed -i "s/__YOUR_QUANTA_TOKEN__/$TOKEN/" /etc/centreon-experience-agent/agent.yml
     fi
   fi
 fi

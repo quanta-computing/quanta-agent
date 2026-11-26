@@ -189,16 +189,16 @@ jobs:
           make
           make install DESTDIR=/tmp/staging
 
-          mkdir -p /tmp/staging/etc/quanta/modules.d \
-                   /tmp/staging/usr/lib/quanta/modules \
+          mkdir -p /tmp/staging/etc/centreon-experience-agent/modules.d \
+                   /tmp/staging/usr/lib/centreon-experience-agent/modules \
                    /tmp/staging/usr/lib/systemd/system
           install -m 644 misc/quanta-agent.service /tmp/staging/usr/lib/systemd/system/quanta-agent.service
           mv /tmp/staging/usr/bin/monikor /tmp/staging/usr/bin/quanta-agent
-          mv /tmp/staging/etc/monikor/config.yml /tmp/staging/etc/quanta/agent.yml
-          mv /tmp/staging/etc/monikor/modules.d/*.yml /tmp/staging/etc/quanta/modules.d/
+          mv /tmp/staging/etc/monikor/config.yml /tmp/staging/etc/centreon-experience-agent/agent.yml
+          mv /tmp/staging/etc/monikor/modules.d/*.yml /tmp/staging/etc/centreon-experience-agent/modules.d/
 
           for module in apache cpu disk memcached memory mysqlstat network nfs nginx postgresql process redis system varnish; do
-            [[ -f "/tmp/staging/${LIBDIR}/${module}.so" ]] && mv "/tmp/staging/${LIBDIR}/${module}.so" "/tmp/staging/usr/lib/quanta/modules/${module}.so" || true
+            [[ -f "/tmp/staging/${LIBDIR}/${module}.so" ]] && mv "/tmp/staging/${LIBDIR}/${module}.so" "/tmp/staging/usr/lib/centreon-experience-agent/modules/${module}.so" || true
           done
 
           rm -f /tmp/staging/${LIBDIR}/*.la /tmp/staging/${LIBDIR}/*.a
@@ -255,6 +255,16 @@ jobs:
             sed -i "s|@DEVEL_SUFFIX@|${DEVEL_SUFFIX}|g" "$FILE"
             nfpm package --config "$FILE" --packager "$PACKAGE_EXTENSION"
           done
+
+          # deb only: packages kept under the former quanta-agent-* names so that
+          # apt upgrade moves hosts to centreon-experience-agent-*. rpm does that
+          # through Obsoletes and needs none.
+          if [ "$PACKAGE_EXTENSION" = "deb" ]; then
+            for FILE in packaging/deb-transitional/*.yaml; do
+              sed -i "s|@COMMIT_HASH@|${COMMIT_HASH}|g" "$FILE"
+              nfpm package --config "$FILE" --packager deb
+            done
+          fi
 
       - name: Cache packages
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
