@@ -23,10 +23,13 @@ mkdir -p "$NEW/modules.d"
 
 if [ -f "$OLD/agent.yml" ] && [ ! -e "$NEW/agent.yml" ]; then
   mv "$OLD/agent.yml" "$NEW/agent.yml"
-  # The former config points to the former module locations
+  # The former config points to the former module and runtime locations, and
+  # runs the agent and owns its socket as the former quanta-agent user
   sed -i \
     -e 's#/usr/lib/quanta/modules#/usr/lib/centreon-experience-agent/modules#g' \
     -e 's#/etc/quanta/modules\.d#/etc/centreon-experience-agent/modules.d#g' \
+    -e 's#\(/var\)\{0,1\}/run/quanta\([/"[:space:]]\|$\)#/run/centreon-experience-agent\2#g' \
+    -e 's#^\([[:space:]]*user:[[:space:]]*"\{0,1\}\)quanta-agent\("\{0,1\}[[:space:]]*\)$#\1centreon-experience-agent\2#' \
     "$NEW/agent.yml"
 fi
 

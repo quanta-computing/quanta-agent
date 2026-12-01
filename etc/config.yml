@@ -1,6 +1,6 @@
-user: quanta-agent
-directory: /var/run/quanta
-pidfile: /var/run/quanta/agent.pid
+user: centreon-experience-agent
+directory: /run/centreon-experience-agent
+pidfile: /run/centreon-experience-agent/agent.pid
 daemonize: yes
 
 poll_interval: 60
@@ -25,6 +25,6 @@ modules:
   config_path: /etc/centreon-experience-agent/modules.d
 
 listen:
-  path: /var/run/quanta/agent.sock
-  user: quanta-agent
+  path: /run/centreon-experience-agent/agent.sock
+  user: centreon-experience-agent
   mode: 0666

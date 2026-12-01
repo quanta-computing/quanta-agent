@@ -18,9 +18,10 @@ license: "Apache-2.0"
 depends:
   - centreon-experience-agent-base (>= ${VERSION})
 
-# The quanta-agent-base package being replaced stops the service in its
-# prerm; this runs once centreon-experience-agent-base is configured.
+# Runs once centreon-experience-agent-base is configured: deletes the former
+# quanta-agent user and runtime directory, which the replaced quanta-agent-base
+# only removes on purge.
 scripts:
-  postinstall: packaging/scripts/centreon-experience-agent-base.posttrans.sh
+  postinstall: packaging/scripts/quanta-agent-base-transitional.postinstall.sh
 
 contents: []
