@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-disk (<< ${VERSION})
+    - quanta-agent-disk (<< @VERSION@)
 
 overrides:
   rpm:

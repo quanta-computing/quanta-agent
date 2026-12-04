@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-redis (<< ${VERSION})
+    - quanta-agent-redis (<< @VERSION@)
 
 overrides:
   rpm:

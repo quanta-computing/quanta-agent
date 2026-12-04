@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-mysql (<< ${VERSION})
+    - quanta-agent-mysql (<< @VERSION@)
 
 overrides:
   rpm:

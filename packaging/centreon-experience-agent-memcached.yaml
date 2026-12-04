@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-memcached (<< ${VERSION})
+    - quanta-agent-memcached (<< @VERSION@)
 
 overrides:
   rpm:

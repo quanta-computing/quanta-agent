@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-varnish (<< ${VERSION})
+    - quanta-agent-varnish (<< @VERSION@)
 
 overrides:
   rpm:

@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-nfs (<< ${VERSION})
+    - quanta-agent-nfs (<< @VERSION@)
 
 overrides:
   rpm:

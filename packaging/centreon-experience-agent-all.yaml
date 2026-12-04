@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-all (<< ${VERSION})
+    - quanta-agent-all (<< @VERSION@)
 
 overrides:
   rpm:
