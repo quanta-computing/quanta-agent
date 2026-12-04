@@ -25,8 +25,6 @@ rpm:
   signature:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
-  scripts:
-    posttrans: packaging/scripts/centreon-experience-agent-base.posttrans.sh
 
 overrides:
   rpm:
@@ -51,18 +49,18 @@ scripts:
   postremove: packaging/scripts/centreon-experience-agent-base.postremove.sh
 
 contents:
-  - src: /tmp/staging/usr/bin/quanta-agent
-    dst: /usr/bin/quanta-agent
+  - src: /tmp/staging/usr/bin/centreon-experience-agent
+    dst: /usr/bin/centreon-experience-agent
     file_info:
       mode: 0755
 
-  - src: /tmp/staging/usr/lib/systemd/system/quanta-agent.service
-    dst: /etc/systemd/system/quanta-agent.service
+  - src: /tmp/staging/usr/lib/systemd/system/centreon-experience-agent.service
+    dst: /etc/systemd/system/centreon-experience-agent.service
     file_info:
       mode: 0644
     packager: rpm
-  - src: /tmp/staging/usr/lib/systemd/system/quanta-agent.service
-    dst: /lib/systemd/system/quanta-agent.service
+  - src: /tmp/staging/usr/lib/systemd/system/centreon-experience-agent.service
+    dst: /lib/systemd/system/centreon-experience-agent.service
     file_info:
       mode: 0644
     packager: deb

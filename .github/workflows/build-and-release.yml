@@ -192,8 +192,8 @@ jobs:
           mkdir -p /tmp/staging/etc/centreon-experience-agent/modules.d \
                    /tmp/staging/usr/lib/centreon-experience-agent/modules \
                    /tmp/staging/usr/lib/systemd/system
-          install -m 644 misc/quanta-agent.service /tmp/staging/usr/lib/systemd/system/quanta-agent.service
-          mv /tmp/staging/usr/bin/monikor /tmp/staging/usr/bin/quanta-agent
+          install -m 644 misc/centreon-experience-agent.service /tmp/staging/usr/lib/systemd/system/centreon-experience-agent.service
+          mv /tmp/staging/usr/bin/monikor /tmp/staging/usr/bin/centreon-experience-agent
           mv /tmp/staging/etc/monikor/config.yml /tmp/staging/etc/centreon-experience-agent/agent.yml
           mv /tmp/staging/etc/monikor/modules.d/*.yml /tmp/staging/etc/centreon-experience-agent/modules.d/
 

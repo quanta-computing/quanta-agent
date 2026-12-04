@@ -16,8 +16,6 @@ rpm:
   signature:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
-  scripts:
-    posttrans: packaging/scripts/centreon-experience-agent-varnish.postinstall.sh
 
 deb:
   breaks:

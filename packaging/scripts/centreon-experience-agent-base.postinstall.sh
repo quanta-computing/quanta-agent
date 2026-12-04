@@ -72,20 +72,25 @@ if [ -f /etc/centreon-experience-agent/agent.yml ]; then
   fi
 fi
 
-getent group quanta-agent > /dev/null || groupadd -r quanta-agent
-getent passwd quanta-agent > /dev/null || \
-  useradd -r -g quanta-agent -d /var/run/quanta -s /sbin/nologin \
-  -c "Quanta agent" quanta-agent
-if [ ! -d /var/run/quanta ]; then
-  mkdir /var/run/quanta
-  chown quanta-agent:quanta-agent /var/run/quanta
+getent group centreon-experience-agent > /dev/null || groupadd -r centreon-experience-agent
+getent passwd centreon-experience-agent > /dev/null || \
+  useradd -r -g centreon-experience-agent -d /run/centreon-experience-agent -s /sbin/nologin \
+  -c "Centreon Experience agent" centreon-experience-agent
+if [ ! -d /run/centreon-experience-agent ]; then
+  mkdir /run/centreon-experience-agent
+  chown centreon-experience-agent:centreon-experience-agent /run/centreon-experience-agent
 fi
 
+# Upgrade from the former quanta-agent packages: their service is still
+# running, and both agents would push metrics until it goes away
+systemctl stop quanta-agent.service > /dev/null 2>&1 ||:
+systemctl disable quanta-agent.service > /dev/null 2>&1 ||:
+
 systemctl daemon-reload ||:
-systemctl unmask quanta-agent.service ||:
-systemctl preset quanta-agent.service ||:
-systemctl enable quanta-agent.service ||:
-systemctl restart quanta-agent.service ||:
+systemctl unmask centreon-experience-agent.service ||:
+systemctl preset centreon-experience-agent.service ||:
+systemctl enable centreon-experience-agent.service ||:
+systemctl restart centreon-experience-agent.service ||:
 
 if [ -f /usr/share/debconf/confmodule ]; then
   db_stop
