@@ -14,7 +14,7 @@ license: "Apache-2.0"
 
 deb:
   breaks:
-    - quanta-agent-base (<< ${VERSION})
+    - quanta-agent-base (<< @VERSION@)
   predepends:
     - debconf-2.0
   scripts:

@@ -19,7 +19,7 @@ rpm:
 
 deb:
   breaks:
-    - quanta-agent-network (<< ${VERSION})
+    - quanta-agent-network (<< @VERSION@)
 
 overrides:
   rpm:
