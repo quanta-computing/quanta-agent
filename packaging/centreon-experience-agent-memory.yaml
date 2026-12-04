@@ -17,6 +17,10 @@ rpm:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
 
+deb:
+  breaks:
+    - quanta-agent-memory (<< ${VERSION})
+
 overrides:
   rpm:
     depends:
@@ -25,16 +29,17 @@ overrides:
       - quanta-agent-memory
   deb:
     replaces:
-      - quanta-agent-memory
-    conflicts:
-      - quanta-agent-memory
+      - quanta-agent-memory (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
 
-contents:
-  - src: /tmp/staging/usr/lib/quanta/modules/memory.so
-    dst: /usr/lib/quanta/modules/memory.so
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
 
-  - src: /tmp/staging/etc/quanta/modules.d/memory.yml
-    dst: /etc/quanta/modules.d/memory.yml
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/memory.so
+    dst: /usr/lib/centreon-experience-agent/modules/memory.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/memory.yml
+    dst: /etc/centreon-experience-agent/modules.d/memory.yml
     type: config|noreplace

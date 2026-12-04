@@ -17,6 +17,10 @@ rpm:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
 
+deb:
+  breaks:
+    - quanta-agent-cpu (<< ${VERSION})
+
 overrides:
   rpm:
     depends:
@@ -25,16 +29,17 @@ overrides:
       - quanta-agent-cpu
   deb:
     replaces:
-      - quanta-agent-cpu
-    conflicts:
-      - quanta-agent-cpu
+      - quanta-agent-cpu (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
 
-contents:
-  - src: /tmp/staging/usr/lib/quanta/modules/cpu.so
-    dst: /usr/lib/quanta/modules/cpu.so
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
 
-  - src: /tmp/staging/etc/quanta/modules.d/cpu.yml
-    dst: /etc/quanta/modules.d/cpu.yml
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/cpu.so
+    dst: /usr/lib/centreon-experience-agent/modules/cpu.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/cpu.yml
+    dst: /etc/centreon-experience-agent/modules.d/cpu.yml
     type: config|noreplace

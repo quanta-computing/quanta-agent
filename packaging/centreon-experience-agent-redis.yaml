@@ -17,6 +17,10 @@ rpm:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
 
+deb:
+  breaks:
+    - quanta-agent-redis (<< ${VERSION})
+
 overrides:
   rpm:
     depends:
@@ -25,16 +29,17 @@ overrides:
       - quanta-agent-redis
   deb:
     replaces:
-      - quanta-agent-redis
-    conflicts:
-      - quanta-agent-redis
+      - quanta-agent-redis (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
 
-contents:
-  - src: /tmp/staging/usr/lib/quanta/modules/redis.so
-    dst: /usr/lib/quanta/modules/redis.so
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
 
-  - src: /tmp/staging/etc/quanta/modules.d/redis.yml
-    dst: /etc/quanta/modules.d/redis.yml
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/redis.so
+    dst: /usr/lib/centreon-experience-agent/modules/redis.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/redis.yml
+    dst: /etc/centreon-experience-agent/modules.d/redis.yml
     type: config|noreplace

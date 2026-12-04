@@ -17,6 +17,10 @@ rpm:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
 
+deb:
+  breaks:
+    - quanta-agent-all (<< ${VERSION})
+
 overrides:
   rpm:
     depends:
@@ -39,9 +43,7 @@ overrides:
       - quanta-agent-all
   deb:
     replaces:
-      - quanta-agent-all
-    conflicts:
-      - quanta-agent-all
+      - quanta-agent-all (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
       - centreon-experience-agent-cpu (>= ${VERSION})

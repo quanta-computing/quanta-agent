@@ -17,6 +17,10 @@ rpm:
     key_file: ${RPM_SIGNING_KEY_FILE}
     key_id: ${RPM_SIGNING_KEY_ID}
 
+deb:
+  breaks:
+    - quanta-agent-nginx (<< ${VERSION})
+
 overrides:
   rpm:
     depends:
@@ -25,16 +29,17 @@ overrides:
       - quanta-agent-nginx
   deb:
     replaces:
-      - quanta-agent-nginx
-    conflicts:
-      - quanta-agent-nginx
+      - quanta-agent-nginx (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
 
-contents:
-  - src: /tmp/staging/usr/lib/quanta/modules/nginx.so
-    dst: /usr/lib/quanta/modules/nginx.so
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
 
-  - src: /tmp/staging/etc/quanta/modules.d/nginx.yml
-    dst: /etc/quanta/modules.d/nginx.yml
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/nginx.so
+    dst: /usr/lib/centreon-experience-agent/modules/nginx.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/nginx.yml
+    dst: /etc/centreon-experience-agent/modules.d/nginx.yml
     type: config|noreplace
