@@ -30,6 +30,10 @@ overrides:
   rpm:
     depends:
       - libmonikor = ${VERSION}
+      # postinstall computes the hostid from sysfs with these tools (on deb
+      # they are Essential, which policy says not to declare)
+      - coreutils
+      - sed
     replaces:
       - quanta-agent-base
   deb:
