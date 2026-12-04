@@ -30,6 +30,7 @@ files under `tests/varnish/fixtures/` and add a test case for it in `tests/varni
 
 make install
 
-# build debian packages
+# packaging
 
-debuild -us -uc
+Packages are built with nfpm from the `packaging/*.yaml` configurations by the
+`build-and-release` GitHub workflow (`.github/workflows/build-and-release.yml`).
