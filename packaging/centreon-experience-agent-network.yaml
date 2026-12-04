@@ -1,0 +1,45 @@
+﻿name: "centreon-experience-agent-network"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Centreon Experience Monitoring network plugin
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+rpm:
+  signature:
+    key_file: ${RPM_SIGNING_KEY_FILE}
+    key_id: ${RPM_SIGNING_KEY_ID}
+
+deb:
+  breaks:
+    - quanta-agent-network (<< @VERSION@)
+
+overrides:
+  rpm:
+    depends:
+      - centreon-experience-agent-base = ${VERSION}
+    replaces:
+      - quanta-agent-network
+  deb:
+    replaces:
+      - quanta-agent-network (<< ${VERSION})
+    depends:
+      - centreon-experience-agent-base (>= ${VERSION})
+
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
+
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/network.so
+    dst: /usr/lib/centreon-experience-agent/modules/network.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/network.yml
+    dst: /etc/centreon-experience-agent/modules.d/network.yml
+    type: config|noreplace

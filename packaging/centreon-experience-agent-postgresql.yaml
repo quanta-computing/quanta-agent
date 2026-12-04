@@ -1,0 +1,47 @@
+﻿name: "centreon-experience-agent-postgresql"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Centreon Experience Monitoring PostgreSQL plugin
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+rpm:
+  signature:
+    key_file: ${RPM_SIGNING_KEY_FILE}
+    key_id: ${RPM_SIGNING_KEY_ID}
+
+deb:
+  breaks:
+    - quanta-agent-postgresql (<< @VERSION@)
+
+overrides:
+  rpm:
+    depends:
+      - centreon-experience-agent-base = ${VERSION}
+      - postgresql-libs
+    replaces:
+      - quanta-agent-postgresql
+  deb:
+    replaces:
+      - quanta-agent-postgresql (<< ${VERSION})
+    depends:
+      - centreon-experience-agent-base (>= ${VERSION})
+      - libpq5
+
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
+
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/postgresql.so
+    dst: /usr/lib/centreon-experience-agent/modules/postgresql.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/postgresql.yml
+    dst: /etc/centreon-experience-agent/modules.d/postgresql.yml
+    type: config|noreplace

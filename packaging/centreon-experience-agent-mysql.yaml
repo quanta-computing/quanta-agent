@@ -1,0 +1,47 @@
+﻿name: "centreon-experience-agent-mysql"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Centreon Experience Monitoring MySQL plugin
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+rpm:
+  signature:
+    key_file: ${RPM_SIGNING_KEY_FILE}
+    key_id: ${RPM_SIGNING_KEY_ID}
+
+deb:
+  breaks:
+    - quanta-agent-mysql (<< @VERSION@)
+
+overrides:
+  rpm:
+    depends:
+      - centreon-experience-agent-base = ${VERSION}
+      - mariadb-libs
+    replaces:
+      - quanta-agent-mysql
+  deb:
+    replaces:
+      - quanta-agent-mysql (<< ${VERSION})
+    depends:
+      - centreon-experience-agent-base (>= ${VERSION})
+      - libmysqlclient21
+
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
+
+contents:
+  - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/mysqlstat.so
+    dst: /usr/lib/centreon-experience-agent/modules/mysqlstat.so
+
+  - src: /tmp/staging/etc/centreon-experience-agent/modules.d/mysqlstat.yml
+    dst: /etc/centreon-experience-agent/modules.d/mysqlstat.yml
+    type: config|noreplace
