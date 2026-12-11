@@ -25,7 +25,8 @@ overrides:
   rpm:
     depends:
       - centreon-experience-agent-base = ${VERSION}
-      - mariadb-libs
+      # -lmysqlclient resolves to libmariadb.so.3 on EL8/9/10
+      - mariadb-connector-c
     replaces:
       - quanta-agent-mysql
   deb:
@@ -33,7 +34,8 @@ overrides:
       - quanta-agent-mysql (<< ${VERSION})
     depends:
       - centreon-experience-agent-base (>= ${VERSION})
-      - libmysqlclient21
+      # libmariadb3 on Debian, libmysqlclient21 on Ubuntu: set by the workflow
+      - ${MYSQL_CLIENT_DEB_DEPENDENCY}
 
 scripts:
   preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
