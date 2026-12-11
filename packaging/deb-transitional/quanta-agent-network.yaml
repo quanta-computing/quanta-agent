@@ -1,0 +1,21 @@
+name: "quanta-agent-network"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+section: "oldlibs"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Transitional package for centreon-experience-agent-network
+  quanta-agent-network has been renamed centreon-experience-agent-network. This package only pulls
+  centreon-experience-agent-network in on upgrade and can be safely removed.
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+depends:
+  - centreon-experience-agent-network (>= ${VERSION})
+
+contents: []

@@ -1,0 +1,73 @@
+﻿name: "centreon-experience-agent-base"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Centreon Experience Monitoring agent with no plugins
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+deb:
+  breaks:
+    - quanta-agent-base (<< @VERSION@)
+  predepends:
+    - debconf-2.0
+  scripts:
+    templates: packaging/scripts/centreon-experience-agent-base.templates
+    config: packaging/scripts/centreon-experience-agent-base.config
+
+rpm:
+  signature:
+    key_file: ${RPM_SIGNING_KEY_FILE}
+    key_id: ${RPM_SIGNING_KEY_ID}
+
+overrides:
+  rpm:
+    depends:
+      - libmonikor = ${VERSION}
+      # postinstall computes the hostid from sysfs with these tools (on deb
+      # they are Essential, which policy says not to declare)
+      - coreutils
+      - sed
+    replaces:
+      - quanta-agent-base
+  deb:
+    replaces:
+      - quanta-agent-base (<< ${VERSION})
+    depends:
+      - libmonikor (>= ${VERSION})
+
+scripts:
+  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
+  preremove: packaging/scripts/centreon-experience-agent-base.preremove.sh
+  postinstall: packaging/scripts/centreon-experience-agent-base.postinstall.sh
+  postremove: packaging/scripts/centreon-experience-agent-base.postremove.sh
+
+contents:
+  - src: /tmp/staging/usr/bin/centreon-experience-agent
+    dst: /usr/bin/centreon-experience-agent
+    file_info:
+      mode: 0755
+
+  - src: /tmp/staging/usr/lib/systemd/system/centreon-experience-agent.service
+    dst: /etc/systemd/system/centreon-experience-agent.service
+    file_info:
+      mode: 0644
+    packager: rpm
+  - src: /tmp/staging/usr/lib/systemd/system/centreon-experience-agent.service
+    dst: /lib/systemd/system/centreon-experience-agent.service
+    file_info:
+      mode: 0644
+    packager: deb
+
+  - src: /tmp/staging/etc/centreon-experience-agent/agent.yml
+    dst: /etc/centreon-experience-agent/agent.yml
+    type: config|noreplace
+
+  - dst: /etc/centreon-experience-agent/modules.d/
+    type: dir
