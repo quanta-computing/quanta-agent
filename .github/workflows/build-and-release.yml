@@ -154,7 +154,7 @@ jobs:
             else
               dnf config-manager --set-enabled crb
             fi
-            dnf install -y gcc make autoconf automake libtool pkgconfig libcurl-devel libyaml-devel check check-devel mariadb-devel postgresql-devel
+            dnf install -y gcc make autoconf automake libtool pkgconfig libcurl-devel libyaml-devel check check-devel mariadb-connector-c-devel libpq-devel
           else
             apt-get update && apt-get install -y gcc make autoconf automake libtool pkg-config libcurl4-openssl-dev libyaml-dev check default-libmysqlclient-dev libpq-dev
           fi
@@ -203,6 +203,17 @@ jobs:
 
           rm -f /tmp/staging/${LIBDIR}/*.la /tmp/staging/${LIBDIR}/*.a
 
+          # the packages declare libmariadb/libmysqlclient and libpq.so.5: fail
+          # here rather than ship a module the agent cannot load on the target
+          for module in mysqlstat postgresql; do
+            echo "${module}.so needs:"
+            objdump -p "/tmp/staging/usr/lib/centreon-experience-agent/modules/${module}.so" | awk '/NEEDED/ {print "  " $2}'
+          done
+          if objdump -p /tmp/staging/usr/lib/centreon-experience-agent/modules/postgresql.so | grep -q 'NEEDED.*libpq\.so\.private'; then
+            echo "::error::postgresql.so is linked to the PostgreSQL server's private libpq, not libpq.so.5"
+            exit 1
+          fi
+
           source .version
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
@@ -227,6 +238,13 @@ jobs:
             export DIST="${DISTRIB_SEPARATOR}${DISTRIB_FAMILY}"
             export DEVEL_SUFFIX="devel"
           else
+           # default-libmysqlclient-dev builds against MariaDB Connector/C on
+           # Debian and against MySQL's client library on Ubuntu
+           if [ "$DISTRIB_FAMILY" = "ubuntu" ]; then
+             export MYSQL_CLIENT_DEB_DEPENDENCY="libmysqlclient21"
+           else
+             export MYSQL_CLIENT_DEB_DEPENDENCY="libmariadb3"
+           fi
            export DIST=""
            export RELEASE="${RELEASE}${DISTRIB_SEPARATOR}${DISTRIB_NAME}"
            export DEVEL_SUFFIX="dev"
