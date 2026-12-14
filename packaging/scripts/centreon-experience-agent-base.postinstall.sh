@@ -56,10 +56,13 @@ HOSTID=$(compute_hostid)
 if [ -f /etc/centreon-experience-agent/agent.yml ]; then
   sed -i "s/__YOUR_HOSTID__/$HOSTID/" /etc/centreon-experience-agent/agent.yml
 
-  # Former packages wrote a null hostid on hosts with gretap0: all of them
-  # showed up as one server. Give them their own.
+  # Former packages wrote a null hostid on hosts with gretap0 (all of them
+  # showed up as one server), or an empty one where `ip` was missing (the
+  # server then rejects the agent with "Invalid hostid"). Give them their own.
+  # Matches: hostid:, hostid: "", hostid: '', hostid: 000000000000, quoted
+  # or not.
   if [ -n "$HOSTID" ]; then
-    sed -i -E "s/^hostid:[[:space:]]*(\"?)0{12}\1[[:space:]]*$/hostid: $HOSTID/" \
+    sed -i -E "s/^hostid:[[:space:]]*([\"']?)(0{12})?\1[[:space:]]*$/hostid: $HOSTID/" \
       /etc/centreon-experience-agent/agent.yml
   fi
 
