@@ -43,7 +43,6 @@ overrides:
       - libmonikor (>= ${VERSION})
 
 scripts:
-  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
   preremove: packaging/scripts/centreon-experience-agent-base.preremove.sh
   postinstall: packaging/scripts/centreon-experience-agent-base.postinstall.sh
   postremove: packaging/scripts/centreon-experience-agent-base.postremove.sh
@@ -65,9 +64,19 @@ contents:
       mode: 0644
     packager: deb
 
+  # The postinstall writes the token and the hostid into agent.yml. On deb it
+  # is therefore not a conffile: dpkg would see every agent.yml as locally
+  # modified, and ask what to do with it on each upgrade that changes the
+  # packaged one, which stops non-interactive upgrades. The postinstall creates
+  # it from this copy instead, and never replaces it.
+  - src: /tmp/staging/etc/centreon-experience-agent/agent.yml
+    dst: /usr/share/centreon-experience-agent/agent.yml
+    file_info:
+      mode: 0644
   - src: /tmp/staging/etc/centreon-experience-agent/agent.yml
     dst: /etc/centreon-experience-agent/agent.yml
     type: config|noreplace
+    packager: rpm
 
   - dst: /etc/centreon-experience-agent/modules.d/
     type: dir

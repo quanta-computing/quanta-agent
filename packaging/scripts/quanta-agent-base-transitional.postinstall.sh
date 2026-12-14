@@ -19,7 +19,17 @@ fi
 
 rm -rf /run/quanta
 
-# The former quanta-agent.service unit file is gone
+# The packages from apt.quanta.io shipped a SysV init script, a conffile that
+# dpkg leaves in place (and the boot links to it) when the package no longer
+# ships it. The agent now runs as centreon-experience-agent.service, which the
+# base package has started already.
+if [ -e /etc/init.d/quanta-agent ]; then
+  rm -f /etc/init.d/quanta-agent
+  update-rc.d quanta-agent remove > /dev/null 2>&1 ||:
+fi
+
+# The former quanta-agent.service unit file is gone, as well as the one
+# systemd generated from the init script
 systemctl daemon-reload ||:
 
 exit 0

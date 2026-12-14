@@ -1,42 +1,50 @@
 #!/bin/sh
-# Pre-install, shared by the base package and every plugin package.
+# Post-install, shared by every plugin package.
 #
-# Moves the configuration left by the former quanta-agent-* packages from
-# /etc/quanta to /etc/centreon-experience-agent before the new files are
-# unpacked, so the package manager finds the existing (possibly customised)
-# files and keeps them:
-#   - rpm (config|noreplace): the existing file is kept, the packaged one is
-#     written as .rpmnew
-#   - deb (conffile): dpkg asks whether to keep the existing file or install
-#     the packaged one (default: keep)
+# Moves the module configurations left by the former quanta-agent-* packages
+# from /etc/quanta/modules.d to /etc/centreon-experience-agent/modules.d (the
+# base package's postinstall moves agent.yml).
 #
-# Any package may run first (apt does not order unpacks by dependency), so
-# every package moves everything. Files already present at the new location
-# are never overwritten, which also makes the script safe to run several times.
+# This runs after the package manager has installed the new files, never
+# before: a file it finds at the new location before unpacking is one it does
+# not know, so
+#   - dpkg asks whether to keep it or install the packaged one, which stops a
+#     non-interactive upgrade (apt, Ansible, unattended-upgrades)
+#   - rpm sets it aside as .rpmorig and installs the packaged one, which loses
+#     the configuration
+# Overwriting the packaged file afterwards makes it a locally modified
+# configuration file, which both keep on later upgrades.
+#
+# Only files already in place at the new location are moved. dpkg puts a
+# package's configuration files there when it configures the package, so each
+# plugin's file is moved by its own postinstall at the latest, whatever order
+# the packages are configured in. The files of plugins that are not installed
+# stay in /etc/quanta.
 
-OLD=/etc/quanta
-NEW=/etc/centreon-experience-agent
+OLD=/etc/quanta/modules.d
+NEW=/etc/centreon-experience-agent/modules.d
 
-[ -d "$OLD" ] || exit 0
-
-mkdir -p "$NEW/modules.d"
-
-if [ -f "$OLD/agent.yml" ] && [ ! -e "$NEW/agent.yml" ]; then
-  mv "$OLD/agent.yml" "$NEW/agent.yml"
-  # The former config points to the former module and runtime locations, and
-  # runs the agent and owns its socket as the former quanta-agent user
-  sed -i \
-    -e 's#/usr/lib/quanta/modules#/usr/lib/centreon-experience-agent/modules#g' \
-    -e 's#/etc/quanta/modules\.d#/etc/centreon-experience-agent/modules.d#g' \
-    -e 's#\(/var\)\{0,1\}/run/quanta\([/"[:space:]]\|$\)#/run/centreon-experience-agent\2#g' \
-    -e 's#^\([[:space:]]*user:[[:space:]]*"\{0,1\}\)quanta-agent\("\{0,1\}[[:space:]]*\)$#\1centreon-experience-agent\2#' \
-    "$NEW/agent.yml"
+if [ -d "$OLD" ]; then
+  for f in "$OLD"/*.yml; do
+    [ -f "$f" ] || continue
+    dst="$NEW/$(basename "$f")"
+    [ -f "$dst" ] || continue
+    if [ "$(cat "$f")" = "$(cat "$dst")" ]; then
+      # Unchanged: keep the packaged file, which the package manager then
+      # still sees as unmodified
+      rm -f "$f"
+    else
+      mv -f "$f" "$dst"
+    fi
+  done
+  rmdir "$OLD" /etc/quanta > /dev/null 2>&1 ||:
 fi
 
-for f in "$OLD"/modules.d/*.yml; do
-  [ -f "$f" ] || continue
-  dst="$NEW/modules.d/$(basename "$f")"
-  [ -e "$dst" ] || mv "$f" "$dst"
-done
+# Varnish plugin: the agent user must be in the varnish group
+if [ -e /usr/lib/centreon-experience-agent/modules/varnish.so ] && \
+   getent group varnish > /dev/null 2>&1 && \
+   getent passwd centreon-experience-agent > /dev/null 2>&1; then
+  usermod -aG varnish centreon-experience-agent ||:
+fi
 
 exit 0
