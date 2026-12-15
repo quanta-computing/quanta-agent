@@ -52,6 +52,40 @@ compute_hostid() {
   echo "$id"
 }
 
+CONF=/etc/centreon-experience-agent/agent.yml
+DEFAULT_CONF=/usr/share/centreon-experience-agent/agent.yml
+LEGACY_CONF=/etc/quanta/agent.yml
+
+mkdir -p /etc/centreon-experience-agent/modules.d
+
+# Upgrade from the former quanta-agent packages: take their agent.yml over,
+# unless this host already has its own configuration at the new location.
+#
+# This runs after the package manager has installed the new files, never
+# before: a file it finds before unpacking is one it does not know, which dpkg
+# asks about and rpm sets aside as .rpmorig. On rpm, the packaged agent.yml is
+# then in place, still the default one.
+if [ -f "$LEGACY_CONF" ] && \
+   { [ ! -e "$CONF" ] || [ "$(cat "$CONF")" = "$(cat "$DEFAULT_CONF")" ]; }; then
+  mv -f "$LEGACY_CONF" "$CONF"
+  # The former config points to the former module and runtime locations, and
+  # runs the agent and owns its socket as the former quanta-agent user
+  sed -i \
+    -e 's#/usr/lib/quanta/modules#/usr/lib/centreon-experience-agent/modules#g' \
+    -e 's#/etc/quanta/modules\.d#/etc/centreon-experience-agent/modules.d#g' \
+    -e 's#\(/var\)\{0,1\}/run/quanta\([/"[:space:]]\|$\)#/run/centreon-experience-agent\2#g' \
+    -e 's#^\([[:space:]]*user:[[:space:]]*"\{0,1\}\)quanta-agent\("\{0,1\}[[:space:]]*\)$#\1centreon-experience-agent\2#' \
+    "$CONF"
+  rmdir /etc/quanta > /dev/null 2>&1 ||:
+fi
+
+# deb: agent.yml is not a conffile (see the package configuration), create it
+# on first install. It is never replaced afterwards.
+if [ ! -e "$CONF" ]; then
+  cp "$DEFAULT_CONF" "$CONF"
+  chmod 0644 "$CONF"
+fi
+
 HOSTID=$(compute_hostid)
 if [ -f /etc/centreon-experience-agent/agent.yml ]; then
   sed -i "s/__YOUR_HOSTID__/$HOSTID/" /etc/centreon-experience-agent/agent.yml

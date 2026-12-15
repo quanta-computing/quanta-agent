@@ -36,7 +36,7 @@ overrides:
       - libpq5
 
 scripts:
-  preinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
+  postinstall: packaging/scripts/centreon-experience-agent-migrate-config.sh
 
 contents:
   - src: /tmp/staging/usr/lib/centreon-experience-agent/modules/postgresql.so
