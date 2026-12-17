@@ -15,6 +15,18 @@ license: "Apache-2.0"
 deb:
   breaks:
     - quanta-agent-base (<< @VERSION@)
+    # The optional plugins are not dependencies of quanta-agent: without these,
+    # `apt install quanta-agent` leaves their former packages in place, which
+    # the agent no longer loads. Their transitional packages, which satisfy
+    # these, pull the new plugins in.
+    - quanta-agent-apache (<< @VERSION@)
+    - quanta-agent-memcached (<< @VERSION@)
+    - quanta-agent-mysql (<< @VERSION@)
+    - quanta-agent-nfs (<< @VERSION@)
+    - quanta-agent-nginx (<< @VERSION@)
+    - quanta-agent-postgresql (<< @VERSION@)
+    - quanta-agent-redis (<< @VERSION@)
+    - quanta-agent-varnish (<< @VERSION@)
   predepends:
     - debconf-2.0
   scripts:
