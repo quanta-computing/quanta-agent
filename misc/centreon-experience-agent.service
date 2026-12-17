@@ -1,0 +1,14 @@
+[Unit]
+Description=Centreon Experience monitoring agent
+After=network.target
+
+[Service]
+Type=forking
+User=centreon-experience-agent
+ExecStart=/usr/bin/centreon-experience-agent /etc/centreon-experience-agent/agent.yml
+PIDFile=/run/centreon-experience-agent/agent.pid
+RuntimeDirectory=centreon-experience-agent
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=multi-user.target
