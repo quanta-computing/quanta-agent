@@ -1,0 +1,21 @@
+name: "quanta-agent-memcached"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+section: "oldlibs"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Transitional package for centreon-experience-agent-memcached
+  quanta-agent-memcached has been renamed centreon-experience-agent-memcached. This package only pulls
+  centreon-experience-agent-memcached in on upgrade and can be safely removed.
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+depends:
+  - centreon-experience-agent-memcached (>= ${VERSION})
+
+contents: []

@@ -1,0 +1,94 @@
+﻿name: "centreon-experience-agent-base"
+arch: "${ARCH}"
+platform: "linux"
+version: "${VERSION}"
+release: "${RELEASE}${DIST}"
+version_schema: "none"
+maintainer: "Centreon <contact@centreon.com>"
+description: |
+  Centreon Experience Monitoring agent with no plugins
+  Commit: @COMMIT_HASH@
+vendor: "Centreon"
+homepage: "https://www.centreon.com"
+license: "Apache-2.0"
+
+deb:
+  breaks:
+    - quanta-agent-base (<< @VERSION@)
+    # The optional plugins are not dependencies of quanta-agent: without these,
+    # `apt install quanta-agent` leaves their former packages in place, which
+    # the agent no longer loads. Their transitional packages, which satisfy
+    # these, pull the new plugins in.
+    - quanta-agent-apache (<< @VERSION@)
+    - quanta-agent-memcached (<< @VERSION@)
+    - quanta-agent-mysql (<< @VERSION@)
+    - quanta-agent-nfs (<< @VERSION@)
+    - quanta-agent-nginx (<< @VERSION@)
+    - quanta-agent-postgresql (<< @VERSION@)
+    - quanta-agent-redis (<< @VERSION@)
+    - quanta-agent-varnish (<< @VERSION@)
+  predepends:
+    - debconf-2.0
+  scripts:
+    templates: packaging/scripts/centreon-experience-agent-base.templates
+    config: packaging/scripts/centreon-experience-agent-base.config
+
+rpm:
+  signature:
+    key_file: ${RPM_SIGNING_KEY_FILE}
+    key_id: ${RPM_SIGNING_KEY_ID}
+
+overrides:
+  rpm:
+    depends:
+      - libmonikor = ${VERSION}
+      # postinstall computes the hostid from sysfs with these tools (on deb
+      # they are Essential, which policy says not to declare)
+      - coreutils
+      - sed
+    replaces:
+      - quanta-agent-base
+  deb:
+    replaces:
+      - quanta-agent-base (<< ${VERSION})
+    depends:
+      - libmonikor (>= ${VERSION})
+
+scripts:
+  preremove: packaging/scripts/centreon-experience-agent-base.preremove.sh
+  postinstall: packaging/scripts/centreon-experience-agent-base.postinstall.sh
+  postremove: packaging/scripts/centreon-experience-agent-base.postremove.sh
+
+contents:
+  - src: /tmp/staging/usr/bin/centreon-experience-agent
+    dst: /usr/bin/centreon-experience-agent
+    file_info:
+      mode: 0755
+
+  - src: /tmp/staging/usr/lib/systemd/system/centreon-experience-agent.service
+    dst: /etc/systemd/system/centreon-experience-agent.service
+    file_info:
+      mode: 0644
+    packager: rpm
+  - src: /tmp/staging/usr/lib/systemd/system/centreon-experience-agent.service
+    dst: /lib/systemd/system/centreon-experience-agent.service
+    file_info:
+      mode: 0644
+    packager: deb
+
+  # The postinstall writes the token and the hostid into agent.yml. On deb it
+  # is therefore not a conffile: dpkg would see every agent.yml as locally
+  # modified, and ask what to do with it on each upgrade that changes the
+  # packaged one, which stops non-interactive upgrades. The postinstall creates
+  # it from this copy instead, and never replaces it.
+  - src: /tmp/staging/etc/centreon-experience-agent/agent.yml
+    dst: /usr/share/centreon-experience-agent/agent.yml
+    file_info:
+      mode: 0644
+  - src: /tmp/staging/etc/centreon-experience-agent/agent.yml
+    dst: /etc/centreon-experience-agent/agent.yml
+    type: config|noreplace
+    packager: rpm
+
+  - dst: /etc/centreon-experience-agent/modules.d/
+    type: dir
